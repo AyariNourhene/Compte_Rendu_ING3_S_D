@@ -1,0 +1,315 @@
+# LAB02 : Configuration des modes d’accès réseau sous VirtualBox
+
+## 1. Objectif du TP
+
+L'objectif de ce TP est de comprendre et de manipuler les différents modes d'accès réseau proposés par VirtualBox.
+
+Les manipulations portent sur :
+- NAT
+- NAT Network
+- Bridged Adapter
+- Internal Network
+- Host-Only Adapter
+- Port Forwarding
+
+## 2. Préparation des machines virtuelles
+
+Deux machines virtuelles sont utilisées : VM1 et VM2.
+
+VM2 est créée à partir d'un clonage intégral de VM1.
+
+### Étapes de création de VM2
+
+1. Arrêter la machine VM1.
+2. Faire un clic droit sur VM1 et sélectionner **Clone**.
+3. Donner le nom `VM2-Ubuntu Desktop`.
+4. Sélectionner **Full Clone**.
+5. Terminer le clonage.
+
+## 3. Présentation des adaptateurs réseau
+
+Une machine virtuelle possède un adaptateur réseau virtuel (NIC) qui lui permet de communiquer avec Internet, la machine hôte et les autres machines virtuelles.
+
+VirtualBox propose plusieurs modes d'accès réseau :
+
+| Mode | Description |
+|---|---|
+| NAT | Permet à la VM d'accéder à Internet en utilisant la connexion de l'hôte. |
+| NAT Network | Permet aux VMs d'un même réseau NAT de communiquer entre elles et d'accéder à Internet. |
+| Bridged Adapter | Connecte la VM directement au réseau physique de l'hôte. |
+| Internal Network | Permet la communication entre les VMs connectées au même réseau interne. |
+| Host-Only Adapter | Permet la communication entre l'hôte et les VMs. |
+| Not Attached | Simule une carte réseau déconnectée. |
+| Generic Driver | Permet d'utiliser un pilote réseau générique. |
+
+## 4. Mode NAT
+
+### 4.1. Principe
+
+Le mode NAT (Network Address Translation) est le mode utilisé par défaut dans VirtualBox.
+
+Il permet à une machine virtuelle d'accéder à Internet en utilisant la connexion réseau de la machine hôte.
+
+La machine hôte traduit les adresses IP des paquets envoyés par la VM. Les ressources externes voient donc les requêtes comme provenant de l'hôte.
+
+### 4.2. Configuration et tests
+
+1. Démarrer VM1 et VM2.
+2. Vérifier que le mode NAT est activé dans les paramètres réseau.
+3. Identifier les adresses IP et les masques réseau de l'hôte, VM1 et VM2.
+
+Sous Linux :
+
+```bash
+ifconfig
+```
+
+Si la commande n'est pas disponible :
+
+```bash
+sudo apt install net-tools
+```
+
+Sous Windows :
+
+```cmd
+ipconfig
+```
+
+Tester la connectivité avec la commande :
+
+```bash
+ping ADRESSE_IP
+```
+
+Tester également l'accès à Internet :
+
+```bash
+ping 8.8.8.8
+```
+
+**Observation :** en mode NAT, la VM peut généralement accéder à Internet, mais les connexions entrantes depuis l'hôte ou les autres machines nécessitent une configuration supplémentaire.
+
+## 5. Mode Bridged Adapter
+
+### 5.1. Principe
+
+Le mode Bridged Adapter (accès par pont) connecte directement la machine virtuelle à la même interface réseau que la machine hôte.
+
+La VM apparaît alors comme une machine indépendante sur le réseau physique.
+
+### 5.2. Configuration et tests
+
+1. Arrêter VM1 et VM2.
+2. Ouvrir les paramètres réseau de chaque VM.
+3. Sélectionner **Bridged Adapter**.
+4. Choisir l'interface réseau physique utilisée par l'hôte.
+5. Redémarrer les machines virtuelles.
+6. Identifier les adresses IP avec `ifconfig` ou `ipconfig`.
+7. Tester les communications avec `ping`.
+
+**Observation :** les VMs peuvent communiquer avec l'hôte et les autres machines du réseau local si les règles du réseau et du pare-feu le permettent.
+
+## 6. Mode Internal Network
+
+### 6.1. Principe
+
+Le mode Internal Network permet de créer un réseau privé isolé entre plusieurs machines virtuelles.
+
+Seules les VMs connectées au même réseau interne peuvent communiquer entre elles.
+
+### 6.2. Configuration
+
+1. Arrêter VM1 et VM2.
+2. Ouvrir les paramètres réseau.
+3. Sélectionner **Internal Network**.
+4. Donner le même nom au réseau pour les deux VMs :
+
+```text
+intnet1
+```
+
+### 6.3. Configuration du serveur DHCP
+
+Un serveur DHCP est créé pour attribuer automatiquement des adresses IP aux machines du réseau interne.
+
+Sous Windows, ouvrir le terminal dans le dossier d'installation de VirtualBox :
+
+```cmd
+cd "C:\Program Files\Oracle\VirtualBox"
+```
+
+Créer le serveur DHCP :
+
+```cmd
+VBoxManage dhcpserver add --netname intnet1 --ip 10.10.10.1 --netmask 255.255.255.0 --lowerip 10.10.10.2 --upperip 10.10.10.12 --enable
+```
+
+Paramètres utilisés :
+
+| Paramètre | Valeur |
+|---|---|
+| Nom du réseau | intnet1 |
+| Adresse IP du serveur DHCP | 10.10.10.1 |
+| Masque réseau | 255.255.255.0 |
+| Première adresse disponible | 10.10.10.2 |
+| Dernière adresse disponible | 10.10.10.12 |
+
+### 6.4. Vérification
+
+Identifier les adresses IP des deux VMs :
+
+```bash
+ifconfig
+```
+
+Tester la communication entre VM1 et VM2 :
+
+```bash
+ping ADRESSE_IP_VM2
+```
+
+**Observation :** les deux VMs peuvent communiquer entre elles si elles utilisent le même réseau interne. Elles ne disposent pas directement d'un accès à Internet via ce réseau isolé.
+
+## 7. Mode Host-Only Adapter
+
+### 7.1. Principe
+
+Le mode Host-Only permet de créer un réseau privé entre la machine hôte et les machines virtuelles.
+
+Il permet :
+- La communication entre l'hôte et les VMs.
+- La communication entre les VMs connectées au même réseau Host-Only.
+- L'isolation par rapport au réseau extérieur.
+
+### 7.2. Configuration
+
+1. Ouvrir VirtualBox.
+2. Aller dans **Tools → Host-Only Network**.
+3. Créer un adaptateur avec le bouton **Create** si aucun n'existe.
+4. Vérifier que le serveur DHCP est activé.
+5. Arrêter VM1 et VM2.
+6. Sélectionner **Host-Only Adapter** dans les paramètres réseau des deux VMs.
+7. Choisir le même adaptateur Host-Only.
+8. Redémarrer les machines.
+
+### 7.3. Vérification et tests
+
+Identifier les adresses IP :
+
+```bash
+ifconfig
+```
+
+Tester la communication entre les machines :
+
+```bash
+ping ADRESSE_IP
+```
+
+**Observation :** l'hôte et les VMs peuvent communiquer entre eux sur le réseau Host-Only. L'accès à Internet n'est pas fourni directement par ce mode.
+
+## 8. Port Forwarding
+
+### 8.1. Objectif
+
+Cette partie consiste à installer un serveur Web Apache sur une VM et à permettre l'accès distant à ce serveur tout en conservant le mode NAT.
+
+Le Port Forwarding permet de rediriger le trafic reçu sur un port de la machine hôte vers un port de la machine virtuelle.
+
+### 8.2. Installation d'Apache
+
+Sur la VM3, exécuter :
+
+```bash
+sudo apt update
+sudo apt install apache2
+```
+
+Vérifier l'état du service :
+
+```bash
+sudo systemctl status apache2
+```
+
+Ou :
+
+```bash
+sudo service apache2 status
+```
+
+Ouvrir le navigateur de la VM à l'adresse :
+
+```text
+http://localhost:80
+```
+
+La page d'accueil Apache2 doit s'afficher.
+
+### 8.3. Test de l'accès distant
+
+Changer temporairement le mode réseau de la VM en **Bridged Adapter**.
+
+Redémarrer la VM et récupérer son adresse IP :
+
+```bash
+ifconfig
+```
+
+Depuis le navigateur de la machine hôte, accéder à :
+
+```text
+http://IP_VM:80
+```
+
+Vérifier que la page Apache est accessible.
+
+### 8.4. Configuration du Port Forwarding en mode NAT
+
+Repasser la VM en mode NAT.
+
+Dans VirtualBox :
+
+1. Ouvrir les paramètres réseau de VM3.
+2. Sélectionner **NAT**.
+3. Ouvrir **Advanced → Port Forwarding**.
+4. Ajouter une règle de redirection.
+
+Exemple de configuration :
+
+| Paramètre | Valeur |
+|---|---|
+| Name | Rule 1 |
+| Protocol | TCP |
+| Host IP | Adresse IP de l'hôte |
+| Host Port | 3000 |
+| Guest IP | 10.0.2.15 |
+| Guest Port | 80 |
+
+La redirection permet d'accéder au serveur Apache de la VM à travers le port 3000 de la machine hôte.
+
+Depuis le navigateur de l'hôte :
+
+```text
+http://ADRESSE_IP_HOTE:3000
+```
+
+La page d'accueil Apache2 doit s'afficher.
+
+## 9. Comparaison des modes réseau
+
+| Mode | Communication VM ↔ Hôte | VM ↔ VM | Accès Internet |
+|---|---|---|---|
+| NAT | Limité par défaut | Non, entre NAT indépendants | Oui |
+| NAT Network | Selon configuration | Oui, sur le même NAT Network | Oui |
+| Bridged Adapter | Oui | Oui, si sur le même réseau | Oui, selon le réseau physique |
+| Internal Network | Non | Oui, sur le même réseau interne | Non, par défaut |
+| Host-Only Adapter | Oui | Oui, sur le même réseau Host-Only | Non, par défaut |
+
+## 10. Conclusion
+
+Ce TP m'a permis de découvrir les différents modes d'accès réseau disponibles dans VirtualBox et de comprendre leurs différences.
+
+J'ai appris à configurer les modes NAT, Bridged Adapter, Internal Network et Host-Only Adapter, ainsi qu'à tester la communication entre les machines virtuelles et la machine hôte.
+
+Enfin, la manipulation du Port Forwarding m'a permis de comprendre comment rendre un service Web Apache accessible depuis la machine hôte tout en conservant le mode NAT.
