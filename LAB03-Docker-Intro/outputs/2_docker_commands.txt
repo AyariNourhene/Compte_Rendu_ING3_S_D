@@ -1,0 +1,365 @@
+
+==================== 2. Utilisation de la commande docker ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker | head -40
+Usage:  docker [OPTIONS] COMMAND
+
+A self-sufficient runtime for containers
+
+Common Commands:
+  run         Create and run a new container from an image
+  exec        Execute a command in a running container
+  ps          List containers
+  build       Build an image from a Dockerfile
+  bake        Build from a file
+  pull        Download an image from a registry
+  push        Upload an image to a registry
+  images      List images
+  login       Authenticate to a registry
+  logout      Log out from a registry
+  search      Search Docker Hub for images
+  version     Show the Docker version information
+  info        Display system-wide information
+
+Management Commands:
+  builder     Manage builds
+  buildx*     Docker Buildx
+  compose*    Docker Compose
+  container   Manage containers
+  context     Manage contexts
+  image       Manage images
+  manifest    Manage Docker image manifests and manifest lists
+  network     Manage networks
+  plugin      Manage plugins
+  system      Manage Docker
+  volume      Manage volumes
+
+Swarm Commands:
+  swarm       Manage Swarm
+
+Commands:
+  attach      Attach local standard input, output, and error streams to a running container
+  commit      Create a new image from a container's changes
+  cp          Copy files/folders between a container and the local filesystem
+  create      Create a new container
+  diff        Inspect changes to files or directories on a container's filesystem
+  events      Get real time events from the server
+  export      Export a container's filesystem as a tar archive
+  history     Show the history of an image
+  import      Import the contents from a tarball to create a filesystem image
+  inspect     Return low-level information on Docker objects
+  kill        Kill one or more running containers
+  load        Load an image from a tar archive or STDIN
+  logs        Fetch the logs of a container
+  pause       Pause all processes within one or more containers
+  port        List port mappings or a specific mapping for the container
+  rename      Rename a container
+  restart     Restart one or more containers
+  rm          Remove one or more containers
+  rmi         Remove one or more images
+  save        Save one or more images to a tar archive (streamed to STDOUT by default)
+  start       Start one or more stopped containers
+  stats       Display a live stream of container(s) resource usage statistics
+  stop        Stop one or more running containers
+  tag         Create a tag TARGET_IMAGE that refers to SOURCE_IMAGE
+  top         Display the running processes of a container
+  unpause     Unpause all processes within one or more containers
+  update      Update configuration of one or more containers
+  wait        Block until one or more containers stop, then print their exit codes
+
+Global Options:
+      --config string      Location of client config files (default
+                           "/home/karim/.docker")
+  -c, --context string     Name of the context to use to connect to the
+                           daemon (overrides DOCKER_HOST env var and
+                           default context set with "docker context use")
+  -D, --debug              Enable debug mode
+  -H, --host string        Daemon socket to connect to
+  -l, --log-level string   Set the logging level ("debug", "info",
+                           "warn", "error", "fatal") (default "info")
+      --tls                Use TLS; implied by --tlsverify
+      --tlscacert string   Trust certs signed only by this CA (default
+                           "/home/karim/.docker/ca.pem")
+      --tlscert string     Path to TLS certificate file (default
+                           "/home/karim/.docker/cert.pem")
+      --tlskey string      Path to TLS key file (default
+                           "/home/karim/.docker/key.pem")
+      --tlsverify          Use TLS and verify the remote
+  -v, --version            Print version information and quit
+
+Run 'docker COMMAND --help' for more information on a command.
+
+For more help on how to use Docker, head to https://docs.docker.com/go/guides/
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker run --help | head -25
+Usage:  docker run [OPTIONS] IMAGE [COMMAND] [ARG...]
+
+Create and run a new container from an image
+
+Aliases:
+  docker container run, docker run
+
+Options:
+      --add-host list                    Add a custom host-to-IP mapping
+                                         (host:ip)
+      --annotation map                   Add an annotation to the
+                                         container (passed through to the
+                                         OCI runtime) (default map[])
+  -a, --attach list                      Attach to STDIN, STDOUT or STDERR
+      --blkio-weight uint16              Block IO (relative weight),
+                                         between 10 and 1000, or 0 to
+                                         disable (default 0)
+      --blkio-weight-device list         Block IO weight (relative device
+                                         weight) (default [])
+      --cap-add list                     Add Linux capabilities
+      --cap-drop list                    Drop Linux capabilities
+      --cgroup-parent string             Optional parent cgroup for the
+                                         container
+      --cgroupns string                  Cgroup namespace to use
+                                         (host|private)
+
+
+==================== 3. hello-world (vérifie que la plateforme fonctionne) ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker run hello-world
+Unable to find image 'hello-world:latest' locally
+latest: Pulling from library/hello-world
+4f55086f7dd0: Pulling fs layer
+4f55086f7dd0: Download complete
+d5e71e642bf5: Download complete
+4f55086f7dd0: Pull complete
+Digest: sha256:8c1bdbe92e92a6c632bd8ece95b3547a40c7607df1e44fd91f649a030a4abdd1
+Status: Downloaded newer image for hello-world:latest
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+ 2. The Docker daemon pulled the "hello-world" image from the Docker Hub.
+    (amd64)
+ 3. The Docker daemon created a new container from that image which runs the
+    executable that produces the output you are currently reading.
+ 4. The Docker daemon streamed that output to the Docker client, which sent it
+    to your terminal.
+
+To try something more ambitious, you can run an Ubuntu container with:
+ $ docker run -it ubuntu bash
+
+Share images, automate workflows, and more with a free Docker ID:
+ https://hub.docker.com/
+
+For more examples and ideas, visit:
+ https://docs.docker.com/get-started/
+
+
+
+==================== 2.1.1 Lister les images ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker images
+IMAGE                ID             DISK USAGE   CONTENT SIZE   EXTRA
+hello-world:latest   8c1bdbe92e92       25.9kB         9.49kB   U    
+
+
+==================== 2.1.2 Chercher des images ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker search centos | head -15
+NAME                           DESCRIPTION                                     STARS     OFFICIAL
+centos                         DEPRECATED; The official build of CentOS.       7780      [OK]
+dockette/centos                🐳 CentOS base images (legacy)                  1         
+eclipse/centos                 CentOS based minimal stack with only git and…   1         
+corpusops/centos               centos corpusops baseimage                      0         
+centos/postgresql-10-centos7   PostgreSQL is an advanced Object-Relational …   21        
+centos/redis-5-centos8                                                         0         
+centos/httpd-24-centos8                                                        3         
+centos/mysql-80-centos8                                                        0         
+centos/mariadb-103-centos8                                                     2         
+centos/postgresql-10-centos8                                                   0         
+centos/postgresql-12-centos8                                                   0         
+centos/mongodb-36-centos7      MongoDB NoSQL database server                   12        
+centos/nginx-112-centos7       Platform for running nginx 1.12 or building …   16        
+centos/mysql-57-centos7        MySQL 5.7 SQL database server                   94        
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker search --filter=stars=5 centos | head -15
+NAME                           DESCRIPTION                                     STARS     OFFICIAL
+centos                         DEPRECATED; The official build of CentOS.       7780      [OK]
+centos/postgresql-10-centos7   PostgreSQL is an advanced Object-Relational …   21        
+centos/mongodb-36-centos7      MongoDB NoSQL database server                   12        
+centos/nginx-112-centos7       Platform for running nginx 1.12 or building …   16        
+centos/mysql-57-centos7        MySQL 5.7 SQL database server                   94        
+centos/httpd-24-centos7        Platform for running Apache httpd 2.4 or bui…   46        
+centos/systemd                 systemd enabled base container.                 114       
+centos/mariadb-101-centos7     MariaDB 10.1 SQL database server                13        
+centos/postgresql-96-centos7   PostgreSQL is an advanced Object-Relational …   45        
+centos/redis-32-centos7        Redis in-memory data structure store, used a…   6         
+centos/nginx-18-centos7        Platform for running nginx 1.8 or building n…   14        
+centos/mysql-56-centos7        MySQL 5.6 SQL database server                   23        
+centos/php-56-centos7          Platform for building and running PHP 5.6 ap…   34        
+centos/python-35-centos7       Platform for building and running Python 3.5…   39        
+
+
+==================== 2.1.3 Télécharger une image : docker pull centos (erreur attendue) ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker pull centos
+Using default tag: latest
+Error response from daemon: failed to resolve reference "docker.io/library/centos:latest": docker.io/library/centos:latest: not found
+
+>>> Correction : utiliser un tag qui existe encore, centos:centos7
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker pull centos:centos7
+centos7: Pulling from library/centos
+2d473b07cdd5: Pulling fs layer
+2d473b07cdd5: Download complete
+2d473b07cdd5: Pull complete
+Digest: sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4
+Status: Downloaded newer image for centos:centos7
+docker.io/library/centos:centos7
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker images
+IMAGE                ID             DISK USAGE   CONTENT SIZE   EXTRA
+centos:centos7       be65f488b776        301MB         76.1MB        
+hello-world:latest   8c1bdbe92e92       25.9kB         9.49kB   U    
+
+
+==================== 2.2.1 Créer un conteneur à partir d'une image ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker create --name MyFirstContainer centos:centos7
+f3f58566cf67a1ef704e6d2b939d2e49569e68ab4c7c199cd1b2afbe049374aa
+
+
+==================== 2.2.2 / 2.2.3 Lister les conteneurs actifs / tous ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker ps -a
+CONTAINER ID   IMAGE            COMMAND       CREATED          STATUS                      PORTS     NAMES
+f3f58566cf67   centos:centos7   "/bin/bash"   1 second ago     Created                               MyFirstContainer
+1e6f6485fd3b   hello-world      "/hello"      36 seconds ago   Exited (0) 34 seconds ago             angry_bassi
+
+
+==================== 2.2.4 / 2.2.5 Démarrer / arrêter un conteneur ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker start MyFirstContainer
+MyFirstContainer
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker ps -a
+CONTAINER ID   IMAGE            COMMAND       CREATED          STATUS                      PORTS     NAMES
+f3f58566cf67   centos:centos7   "/bin/bash"   3 seconds ago    Up Less than a second                 MyFirstContainer
+1e6f6485fd3b   hello-world      "/hello"      38 seconds ago   Exited (0) 36 seconds ago             angry_bassi
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker stop MyFirstContainer
+MyFirstContainer
+
+
+==================== 2.2.6 Créer et démarrer un conteneur ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker run centos:centos7
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker ps -a
+CONTAINER ID   IMAGE            COMMAND       CREATED          STATUS                              PORTS     NAMES
+73110320133f   centos:centos7   "/bin/bash"   1 second ago     Exited (0) Less than a second ago             tender_torvalds
+f3f58566cf67   centos:centos7   "/bin/bash"   4 seconds ago    Exited (0) 2 seconds ago                      MyFirstContainer
+1e6f6485fd3b   hello-world      "/hello"      39 seconds ago   Exited (0) 38 seconds ago                     angry_bassi
+
+
+==================== 2.2.8 Exécuter une commande dans le conteneur ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker run --rm ubuntu uname -a
+Unable to find image 'ubuntu:latest' locally
+latest: Pulling from library/ubuntu
+061e132f6062: Pulling fs layer
+07873f573b71: Pulling fs layer
+061e132f6062: Download complete
+9598104fee80: Download complete
+07873f573b71: Download complete
+07873f573b71: Pull complete
+061e132f6062: Pull complete
+Digest: sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+Status: Downloaded newer image for ubuntu:latest
+Linux cebcfa5daacd 6.8.0-149-generic #149~22.04.1-Ubuntu SMP PREEMPT_DYNAMIC Wed Oct 28 20:58:45 UTC  x86_64 GNU/Linux
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker run --rm centos:centos7 uname -a
+Linux b3ca29446dd9 6.8.0-149-generic #149~22.04.1-Ubuntu SMP PREEMPT_DYNAMIC Wed Oct 28 20:58:45 UTC  x86_64 x86_64 x86_64 GNU/Linux
+
+>>> Noyau du système hôte (la VM) :
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ uname -a
+Linux karim-cloud 6.8.0-149-generic #149~22.04.1-Ubuntu SMP PREEMPT_DYNAMIC Wed Oct 28 20:58:45 UTC  x86_64 x86_64 x86_64 GNU/Linux
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker run --rm ubuntu cat /etc/os-release | head -2
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker run --rm centos:centos7 cat /etc/os-release | head -2
+NAME="CentOS Linux"
+VERSION="7 (Core)"
+
+>>> Mode interactif (-i -t) et docker exec :
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker run -d --name ubuntu_bg ubuntu sleep 300
+c8cf0c7389d919c99e54f718f48b5fce55dedc3df7510f6d69fdaf993b53e7f5
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker exec ubuntu_bg cat /etc/hostname
+c8cf0c7389d9
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker exec ubuntu_bg ps aux
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           1 16.9  0.3  17644  7872 ?        Ss   21:08   0:00 sleep 300
+root          11  105  0.2   6752  4080 ?        Rs   21:08   0:00 ps aux
+
+
+==================== 2.2.7 Supprimer des conteneurs ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker rm MyFirstContainer
+MyFirstContainer
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker rm -f ubuntu_bg
+ubuntu_bg
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker run --rm hello-world
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+ 2. The Docker daemon pulled the "hello-world" image from the Docker Hub.
+    (amd64)
+ 3. The Docker daemon created a new container from that image which runs the
+    executable that produces the output you are currently reading.
+ 4. The Docker daemon streamed that output to the Docker client, which sent it
+    to your terminal.
+
+To try something more ambitious, you can run an Ubuntu container with:
+ $ docker run -it ubuntu bash
+
+Share images, automate workflows, and more with a free Docker ID:
+ https://hub.docker.com/
+
+For more examples and ideas, visit:
+ https://docs.docker.com/get-started/
+
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker rm $(docker ps -a -q)
+73110320133f
+1e6f6485fd3b
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+
+==================== 2.1.4 Supprimer une image ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker images
+IMAGE                ID             DISK USAGE   CONTENT SIZE   EXTRA
+centos:centos7       be65f488b776        301MB         76.1MB        
+hello-world:latest   8c1bdbe92e92       25.9kB         9.49kB        
+ubuntu:latest        a8417def3fc3        163MB         45.9MB        
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker rmi centos:centos7
+Untagged: centos:centos7
+Deleted: sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4
+
+karim@karim-cloud:~/karim-cloud-tps/LAB03-Docker-Intro$ docker images
+IMAGE                ID             DISK USAGE   CONTENT SIZE   EXTRA
+hello-world:latest   8c1bdbe92e92       25.9kB         9.49kB        
+ubuntu:latest        a8417def3fc3        163MB         45.9MB        
+
