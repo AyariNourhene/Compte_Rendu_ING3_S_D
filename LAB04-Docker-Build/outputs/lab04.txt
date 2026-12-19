@@ -1,0 +1,482 @@
+
+==================== Prérequis ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker version
+Client: Docker Engine - Community
+ Version:           29.10.2
+ API version:       1.57
+ Go version:        go1.27.5
+ Git commit:        57d3ebd
+ Built:             Thu Dec 10 20:26:28 2026
+ OS/Arch:           linux/amd64
+ Context:           default
+
+Server: Docker Engine - Community
+ Engine:
+  Version:          29.10.2
+  API version:      1.57 (minimum version 1.40)
+  Go version:       go1.27.5
+  Git commit:       d47b472
+  Built:            Thu Dec 10 20:26:13 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.4.3
+  GitCommit:        4c315d1b6e22360ebab31214e9e4302f503988df
+ runc:
+  Version:          1.5.3
+  GitCommit:        v1.5.3-0-g46365c62
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker run --rm hello-world
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+ 2. The Docker daemon pulled the "hello-world" image from the Docker Hub.
+    (amd64)
+ 3. The Docker daemon created a new container from that image which runs the
+    executable that produces the output you are currently reading.
+ 4. The Docker daemon streamed that output to the Docker client, which sent it
+    to your terminal.
+
+To try something more ambitious, you can run an Ubuntu container with:
+ $ docker run -it ubuntu bash
+
+Share images, automate workflows, and more with a free Docker ID:
+ https://hub.docker.com/
+
+For more examples and ideas, visit:
+ https://docs.docker.com/get-started/
+
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ cat hello.c
+#include <stdio.h>
+
+int main(void)
+{
+    printf("Hello From Docker LAB !\n");
+    return 0;
+}
+
+
+==================== Partie 1 : image depuis Ubuntu avec docker build (version1) ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ cat Dockerfile.ubuntu
+FROM ubuntu:24.04
+# Mise à jour + installation + nettoyage dans un seul RUN
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends gcc libc6-dev \
+ && rm -rf /var/lib/apt/lists/*
+COPY hello.c /src/hello.c
+RUN gcc -o /hello /src/hello.c
+CMD ["/hello"]
+
+>>> 1er build
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ time docker build --progress=plain -f Dockerfile.ubuntu -t hello:version1 . 2>&1 | tail -25
+#6 49.29 Setting up gcc-13 (13.3.0-6ubuntu2~24.04.2) ...
+#6 49.33 Setting up cpp (4:13.2.0-7ubuntu1) ...
+#6 49.49 Setting up gcc-x86-64-linux-gnu (4:13.2.0-7ubuntu1) ...
+#6 49.52 Setting up gcc (4:13.2.0-7ubuntu1) ...
+#6 49.57 Processing triggers for libc-bin (2.39-0ubuntu8.13) ...
+#6 DONE 51.0s
+
+#7 [3/4] COPY hello.c /src/hello.c
+#7 DONE 0.2s
+
+#8 [4/4] RUN gcc -o /hello /src/hello.c
+#8 DONE 1.9s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 34.9s done
+#9 exporting manifest sha256:5b8db492b0590c926fc0a4632b1f5a4c4c24d00431209f6d78179884b989294a 0.1s done
+#9 exporting config sha256:813e308c847687a2c4d5747fd6ffa96bebd32af1dfe34e296dd20abfe96cf54f 0.1s done
+#9 exporting attestation manifest sha256:145c71460e1acadeacaecb5307a2e83b97edd1a62b5b3746f1949937dc0e57b6 0.1s done
+#9 exporting manifest list sha256:f047c989db8ae5b0cf981c39d8ece40efc416e91656a1c69f3da2e140bb6df29
+#9 exporting manifest list sha256:f047c989db8ae5b0cf981c39d8ece40efc416e91656a1c69f3da2e140bb6df29 0.1s done
+#9 naming to docker.io/library/hello:version1 0.0s done
+#9 unpacking to docker.io/library/hello:version1
+#9 unpacking to docker.io/library/hello:version1 9.2s done
+#9 DONE 44.7s
+
+real	1m53.449s
+user	0m1.130s
+sys	0m1.198s
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker images hello
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+hello:version1   f047c989db8a        382MB          101MB        
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker run --rm hello:version1
+Hello From Docker LAB !
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker history hello:version1
+IMAGE          CREATED          CREATED BY                                      SIZE      COMMENT
+f047c989db8a   48 seconds ago   CMD ["/hello"]                                  0B        buildkit.dockerfile.v0
+<missing>      48 seconds ago   RUN /bin/sh -c gcc -o /hello /src/hello.c # …   20.5kB    buildkit.dockerfile.v0
+<missing>      50 seconds ago   COPY hello.c /src/hello.c # buildkit            12.3kB    buildkit.dockerfile.v0
+<missing>      51 seconds ago   RUN /bin/sh -c apt-get update  && apt-get in…   193MB     buildkit.dockerfile.v0
+<missing>      5 days ago       /bin/sh -c #(nop)  CMD ["/bin/bash"]            0B        
+<missing>      5 days ago       /bin/sh -c #(nop) ADD file:386e8095830c34a79…   87.7MB    
+<missing>      5 days ago       /bin/sh -c #(nop)  LABEL org.opencontainers.…   0B        
+<missing>      5 days ago       /bin/sh -c #(nop)  ARG LAUNCHPAD_BUILD_ARCH     0B        
+<missing>      5 days ago       /bin/sh -c #(nop)  ARG RELEASE                  0B        
+
+>>> 5- Même build relancé : tout vient du cache (CACHED)
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ time docker build --progress=plain -f Dockerfile.ubuntu -t hello:version1 . 2>&1 | tail -20
+#6 [2/4] RUN apt-get update  && apt-get install -y --no-install-recommends gcc libc6-dev  && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [3/4] COPY hello.c /src/hello.c
+#7 CACHED
+
+#8 [4/4] RUN gcc -o /hello /src/hello.c
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers 0.0s done
+#9 exporting manifest sha256:5b8db492b0590c926fc0a4632b1f5a4c4c24d00431209f6d78179884b989294a done
+#9 exporting config sha256:813e308c847687a2c4d5747fd6ffa96bebd32af1dfe34e296dd20abfe96cf54f 0.0s done
+#9 exporting attestation manifest sha256:a4a520d8947b6e18de98f4eb27ada11797ffd59d8f21a3fb635506740f55d416
+#9 exporting attestation manifest sha256:a4a520d8947b6e18de98f4eb27ada11797ffd59d8f21a3fb635506740f55d416 0.1s done
+#9 exporting manifest list sha256:db22d66244b0a0c62d21e48ce78a35818d6980b6cd913366fec37923f26671c2 0.0s done
+#9 naming to docker.io/library/hello:version1 done
+#9 unpacking to docker.io/library/hello:version1
+#9 unpacking to docker.io/library/hello:version1 0.0s done
+#9 DONE 0.3s
+
+real	0m2.972s
+user	0m0.479s
+sys	0m0.371s
+
+
+==================== Partie 2 : image minimale scratch, build multi-étapes (version2) ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ cat Dockerfile.scratch
+# Étape 1 : compiler dans une image Alpine qui contient gcc
+FROM alpine:3.20 AS build
+RUN apk add --no-cache gcc musl-dev
+COPY hello.c /src/hello.c
+RUN gcc -static -o /hello /src/hello.c
+
+# Étape 2 : image finale vide, on ne copie que l'exécutable
+FROM scratch
+COPY --from=build /hello /hello
+CMD ["/hello"]
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker build --progress=plain -f Dockerfile.scratch -t hello:version2 . 2>&1 | tail -20
+
+#8 [build 4/4] RUN gcc -static -o /hello /src/hello.c
+#8 DONE 1.2s
+
+#9 [stage-1 1/1] COPY --from=build /hello /hello
+#9 DONE 0.0s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 0.2s done
+#10 exporting manifest sha256:ae74aad9b3e7d8a0e057487b2b58859844f0d10c5d0ee6b2b184465e07a90c82
+#10 exporting manifest sha256:ae74aad9b3e7d8a0e057487b2b58859844f0d10c5d0ee6b2b184465e07a90c82 0.0s done
+#10 exporting config sha256:8f46d5392b51c39a6e2b69144da9c1800f6c26a3d3bb422e70fd90ea47f09b31 0.0s done
+#10 exporting attestation manifest sha256:6f5e217b19c7c98e1c057f1f84252b27f36ea69c8ffdfbfd5b0b4ab437008fdb
+#10 exporting attestation manifest sha256:6f5e217b19c7c98e1c057f1f84252b27f36ea69c8ffdfbfd5b0b4ab437008fdb 0.1s done
+#10 exporting manifest list sha256:2b023a33ada09b3ba9f2068543795ebf868e969aef7101eb1c8d9a6295e15dfa 0.0s done
+#10 naming to docker.io/library/hello:version2
+#10 naming to docker.io/library/hello:version2 done
+#10 unpacking to docker.io/library/hello:version2 0.1s done
+#10 DONE 0.7s
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker run --rm hello:version2
+Hello From Docker LAB !
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker images hello
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+hello:version1   db22d66244b0        382MB          101MB        
+hello:version2   2b023a33ada0        112kB         30.5kB        
+
+>>> 3- Expérience : sans -static (tag hello:test)
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ cat /tmp/Dockerfile.nostatic
+# Étape 1 : compiler dans une image Alpine qui contient gcc
+FROM alpine:3.20 AS build
+RUN apk add --no-cache gcc musl-dev
+COPY hello.c /src/hello.c
+RUN gcc -o /hello /src/hello.c
+
+# Étape 2 : image finale vide, on ne copie que l'exécutable
+FROM scratch
+COPY --from=build /hello /hello
+CMD ["/hello"]
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker build -q -f /tmp/Dockerfile.nostatic -t hello:test .
+sha256:8b777a1c0d12b66b4a2c035b497368b2c9191adb646ed40402365e44c75b2504
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker run --rm hello:test
+exec /hello: no such file or directory
+
+>>> 4- Ouvrir un shell dans l'image scratch
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker run --rm hello:version2 sh
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+
+Run 'docker run --help' for more information
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker run --rm hello:version2 /bin/sh
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "/bin/sh": stat /bin/sh: no such file or directory
+
+Run 'docker run --help' for more information
+
+>>> Contenu de l'image sans y entrer (docker export)
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker create --name v2 hello:version2
+2090dfeff2ba708c177d343f3881fe43c73f3a6b095ab65fc99f22d5d0911f0e
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker export v2 | tar -tv
+-rwxr-xr-x 0/0               0 2026-12-19 22:12 .dockerenv
+drwxr-xr-x 0/0               0 2026-12-19 22:12 dev/
+-rwxr-xr-x 0/0               0 2026-12-19 22:12 dev/console
+drwxr-xr-x 0/0               0 2026-12-19 22:12 dev/pts/
+drwxr-xr-x 0/0               0 2026-12-19 22:12 dev/shm/
+drwxr-xr-x 0/0               0 2026-12-19 22:12 etc/
+-rwxr-xr-x 0/0               0 2026-12-19 22:12 etc/hostname
+-rwxr-xr-x 0/0               0 2026-12-19 22:12 etc/hosts
+lrwxrwxrwx 0/0               0 2026-12-19 22:12 etc/mtab -> /proc/mounts
+-rwxr-xr-x 0/0               0 2026-12-19 22:12 etc/resolv.conf
+-rwxr-xr-x 0/0           76664 2026-12-19 22:12 hello
+drwxr-xr-x 0/0               0 2026-12-19 22:12 proc/
+drwxr-xr-x 0/0               0 2026-12-19 22:12 sys/
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker rm v2
+v2
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker history hello:version2
+IMAGE          CREATED          CREATED BY                      SIZE      COMMENT
+2b023a33ada0   11 seconds ago   CMD ["/hello"]                  0B        buildkit.dockerfile.v0
+<missing>      11 seconds ago   COPY /hello /hello # buildkit   81.9kB    buildkit.dockerfile.v0
+
+
+==================== Partie 3 : image depuis un conteneur avec docker commit (version3) ====================
+
+>>> 1/2- Conteneur Ubuntu hello_container : installation de gcc et création de l'application
+    (commandes du fichier partie3_commandes_conteneur.sh, envoyées sur l'entrée du bash du conteneur)
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ cat partie3_commandes_conteneur.sh
+# Commandes tapées DANS le conteneur hello_container (invite root@<id>:/#)
+apt-get update && apt-get install -y gcc
+mkdir /hello_directory && cd /hello_directory
+cat > hello.c <<'EOC'
+#include <stdio.h>
+int main(void) { printf("Hello From Docker LAB !\n"); return 0; }
+EOC
+gcc -o hello hello.c
+./hello
+exit
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker run -i --name hello_container ubuntu:24.04 bash < partie3_commandes_conteneur.sh 2>&1 | tail -6
+Setting up libheif1:amd64 (1.17.6-1ubuntu4.11) ...
+Setting up libgd3:amd64 (2.3.3-9ubuntu5.1) ...
+Setting up libc-devtools (2.39-0ubuntu8.13) ...
+Setting up libheif-plugin-aomenc:amd64 (1.17.6-1ubuntu4.11) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.13) ...
+Hello From Docker LAB !
+
+>>> 3- Modifications du conteneur par rapport à son image (A = ajouté, C = modifié, D = supprimé)
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker diff hello_container | grep hello
+A /hello_directory
+A /hello_directory/hello
+A /hello_directory/hello.c
+
+>>> 4- docker commit
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker commit --change 'CMD ["/hello_directory/hello"]' hello_container hello:version3
+sha256:4d22e2c3c3abda164418559339474d1ee46d3d7bfe8c7efa4bab4cdcc1a066e4
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker run --rm hello:version3
+Hello From Docker LAB !
+
+>>> 5- Comparaison des historiques
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker history hello:version1
+IMAGE          CREATED         CREATED BY                                      SIZE      COMMENT
+db22d66244b0   5 minutes ago   CMD ["/hello"]                                  0B        buildkit.dockerfile.v0
+<missing>      5 minutes ago   RUN /bin/sh -c gcc -o /hello /src/hello.c # …   20.5kB    buildkit.dockerfile.v0
+<missing>      5 minutes ago   COPY hello.c /src/hello.c # buildkit            12.3kB    buildkit.dockerfile.v0
+<missing>      5 minutes ago   RUN /bin/sh -c apt-get update  && apt-get in…   193MB     buildkit.dockerfile.v0
+<missing>      5 days ago      /bin/sh -c #(nop)  CMD ["/bin/bash"]            0B        
+<missing>      5 days ago      /bin/sh -c #(nop) ADD file:386e8095830c34a79…   87.7MB    
+<missing>      5 days ago      /bin/sh -c #(nop)  LABEL org.opencontainers.…   0B        
+<missing>      5 days ago      /bin/sh -c #(nop)  ARG LAUNCHPAD_BUILD_ARCH     0B        
+<missing>      5 days ago      /bin/sh -c #(nop)  ARG RELEASE                  0B        
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker history hello:version3
+IMAGE          CREATED          CREATED BY                                      SIZE      COMMENT
+4d22e2c3c3ab   17 seconds ago   bash                                            271MB     
+b70dd3c4c010   5 days ago       /bin/sh -c #(nop)  CMD ["/bin/bash"]            0B        
+<missing>      5 days ago       /bin/sh -c #(nop) ADD file:386e8095830c34a79…   87.7MB    
+<missing>      5 days ago       /bin/sh -c #(nop)  LABEL org.opencontainers.…   0B        
+<missing>      5 days ago       /bin/sh -c #(nop)  ARG LAUNCHPAD_BUILD_ARCH     0B        
+<missing>      5 days ago       /bin/sh -c #(nop)  ARG RELEASE                  0B        
+
+
+==================== Comparaison des trois images ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker images hello
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+hello:test       8b777a1c0d12       31.2kB         6.64kB        
+hello:version1   db22d66244b0        382MB          101MB        
+hello:version2   2b023a33ada0        112kB         30.5kB        
+hello:version3   4d22e2c3c3ab        509MB          151MB        
+
+
+==================== Partie 4.1 : publier l'image dans un registre local ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker run -d -p 5000:5000 --name registry registry:2
+Unable to find image 'registry:2' locally
+2: Pulling from library/registry
+6d464ea18732: Pulling fs layer
+44cf07d57ee4: Pulling fs layer
+bbbdd6c6894b: Pulling fs layer
+3493bf46cdec: Pulling fs layer
+8e82f80af0de: Pulling fs layer
+32a76c78501f: Download complete
+b537bf6d1146: Download complete
+6d464ea18732: Download complete
+3493bf46cdec: Download complete
+bbbdd6c6894b: Download complete
+44cf07d57ee4: Download complete
+44cf07d57ee4: Pull complete
+bbbdd6c6894b: Pull complete
+8e82f80af0de: Download complete
+8e82f80af0de: Pull complete
+6d464ea18732: Pull complete
+3493bf46cdec: Pull complete
+Digest: sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+Status: Downloaded newer image for registry:2
+11fc58527178722cfddf7a7b413de96ef8c9b4e4b1d26c8690811d17ed758152
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker tag hello:version2 localhost:5000/hello:2.0
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker push localhost:5000/hello:2.0
+The push refers to repository [localhost:5000/hello]
+46a197696bcd: Waiting
+f6a214205bfe: Waiting
+44136fa355b3: Waiting
+46a197696bcd: Waiting
+44136fa355b3: Pushed
+46a197696bcd: Pushed
+f6a214205bfe: Pushed
+2.0: digest: sha256:2b023a33ada09b3ba9f2068543795ebf868e969aef7101eb1c8d9a6295e15dfa size: 855
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ curl -s http://localhost:5000/v2/_catalog
+{"repositories":["hello"]}
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ curl -s http://localhost:5000/v2/hello/tags/list
+{"name":"hello","tags":["2.0"]}
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker rmi localhost:5000/hello:2.0 hello:version2
+Untagged: localhost:5000/hello:2.0
+Untagged: hello:version2
+Deleted: sha256:2b023a33ada09b3ba9f2068543795ebf868e969aef7101eb1c8d9a6295e15dfa
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker run --rm localhost:5000/hello:2.0
+Unable to find image 'localhost:5000/hello:2.0' locally
+2.0: Pulling from hello
+f6a214205bfe: Pulling fs layer
+f6a214205bfe: Already exists
+44136fa355b3: Already exists
+46a197696bcd: Download complete
+f6a214205bfe: Pull complete
+Digest: sha256:2b023a33ada09b3ba9f2068543795ebf868e969aef7101eb1c8d9a6295e15dfa
+Status: Downloaded newer image for localhost:5000/hello:2.0
+Hello From Docker LAB !
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker tag localhost:5000/hello:2.0 hello:version2
+
+
+==================== Partie 5 : conteneuriser une application Python ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build/python$ cat app.py
+import platform
+
+print("Hello from Docker Python!")
+print("Version de Python :", platform.python_version())
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build/python$ cat Dockerfile
+# Image officielle Python, variante allégée
+FROM python:3.12-slim
+# Répertoire de travail dans le conteneur
+WORKDIR /app
+# Copier le script dans le répertoire de travail
+COPY app.py .
+# Commande exécutée au démarrage du conteneur
+CMD ["python", "app.py"]
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build/python$ docker build -q -t python-hello:slim .
+sha256:99521a8fd688f9e5a7ff493ba682669c70dc78e140774712438a95ac73bcadeb
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build/python$ docker run --rm python-hello:slim
+Hello from Docker Python!
+Version de Python : 3.12.16
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build/python$ cat Dockerfile.full
+# Variante complète (étape 4 de la partie 5)
+FROM python:3.12
+WORKDIR /app
+COPY app.py .
+CMD ["python", "app.py"]
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build/python$ docker build -q -f Dockerfile.full -t python-hello:full .
+sha256:b1a0d5427d27f45807e8d7bcd690863814751e0d6e4b9989024f99868242c1a9
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build/python$ docker run --rm python-hello:full
+Hello from Docker Python!
+Version de Python : 3.12.16
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build/python$ docker images python-hello
+IMAGE               ID             DISK USAGE   CONTENT SIZE   EXTRA
+python-hello:full   b1a0d5427d27        1.6GB          413MB        
+python-hello:slim   99521a8fd688        178MB         43.3MB        
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build/python$ docker run --rm python-hello:slim python -c 'print(2 + 2)'
+4
+
+
+==================== Nettoyage ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker system df
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          10        2         2.757GB   2.6GB (94%)
+Containers      2         1         271.2MB   271.2MB (99%)
+Local Volumes   1         1         32kB      0B (0%)
+Build Cache     32        0         2.334GB   169.9MB
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker rm -f hello_container registry
+hello_container
+registry
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker rmi hello:test
+Untagged: hello:test
+Deleted: sha256:8b777a1c0d12b66b4a2c035b497368b2c9191adb646ed40402365e44c75b2504
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker image prune -f
+Total reclaimed space: 0B
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker system df
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          9         0         2.757GB   2.64GB (95%)
+Containers      0         0         0B        0B
+Local Volumes   1         0         32kB      32kB (100%)
+Build Cache     32        0         2.334GB   170MB
+
+karim@karim-cloud:~/karim-cloud-tps/LAB04-Docker-Build$ docker images
+IMAGE                      ID             DISK USAGE   CONTENT SIZE   EXTRA
+hello-world:latest         8c1bdbe92e92       25.9kB         9.49kB        
+hello:version1             db22d66244b0        382MB          101MB        
+hello:version2             2b023a33ada0        112kB         30.5kB        
+hello:version3             4d22e2c3c3ab        509MB          151MB        
+localhost:5000/hello:2.0   2b023a33ada0        112kB         30.5kB        
+python-hello:full          b1a0d5427d27        1.6GB          413MB        
+python-hello:slim          99521a8fd688        178MB         43.3MB        
+registry:2                 a3d8aaa63ed8       37.4MB         10.3MB        
+ubuntu:24.04               b70dd3c4c010        119MB         31.7MB        
+ubuntu:latest              a8417def3fc3        163MB         45.9MB        
+

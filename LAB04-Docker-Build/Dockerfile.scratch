@@ -1,0 +1,10 @@
+# Étape 1 : compiler dans une image Alpine qui contient gcc
+FROM alpine:3.20 AS build
+RUN apk add --no-cache gcc musl-dev
+COPY hello.c /src/hello.c
+RUN gcc -static -o /hello /src/hello.c
+
+# Étape 2 : image finale vide, on ne copie que l'exécutable
+FROM scratch
+COPY --from=build /hello /hello
+CMD ["/hello"]
