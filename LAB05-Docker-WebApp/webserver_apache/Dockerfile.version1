@@ -1,0 +1,11 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+# Installer Apache et vider le cache apt
+RUN apt-get update && apt-get install -y apache2 && rm -rf /var/lib/apt/lists/*
+# Répertoire du site
+WORKDIR /var/www/html
+COPY index.html .
+# Port de l'application
+EXPOSE 80
+# Démarrer Apache (en arrière-plan)
+CMD ["apachectl", "start"]

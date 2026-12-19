@@ -1,0 +1,19 @@
+=== Depuis le PC (Windows), VM Karim-Cloud en mode NAT ===
+(IP de webcontainer4 sur le réseau docker0 de la VM : 172.17.0.2)
+C:\> curl -s -m 5 http://172.17.0.2
+(échec : pas de réponse, le réseau 172.17.0.0/16 n'existe que dans la VM)
+
+C:\> VBoxManage controlvm Karim-Cloud natpf1 "web3000,tcp,,3000,,3000"
+C:\> VBoxManage controlvm Karim-Cloud natpf1 "flask5000,tcp,,5000,,5000"
+Forwarding(0)="flask5000,tcp,,5000,,5000"
+Forwarding(1)="ssh,tcp,127.0.0.1,2222,,22"
+Forwarding(2)="web3000,tcp,,3000,,3000"
+
+C:\> curl -s http://192.168.100.12:3000      (webcontainer4, -p 3000:80)
+<!DOCTYPE html>
+<html>
+  <body><h1>Hello From Docker LAB !</h1></body>
+</html>
+
+C:\> curl -s http://192.168.100.12:5000      (flask, -p 5000:5000)
+Hello From Docker Python Web App!
