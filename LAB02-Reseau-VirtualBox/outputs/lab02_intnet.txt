@@ -1,0 +1,51 @@
+############## Mode : intnet ##############
+
+=== Configuration des cartes réseau ===
+Karim-Cloud : intnet1="intnet1" nic1="intnet" 
+Karim-Cloud-VM2 : intnet1="intnet1" nic1="intnet" 
+
+=== Adresses IP ===
+--- Hôte (ipconfig) ---
+InterfaceAlias IPAddress      PrefixLength
+-------------- ---------      ------------
+Ethernet       192.168.56.1             24
+Wi-Fi          192.168.100.12           24
+(Ethernet = VirtualBox Host-Only Ethernet Adapter)
+--- Karim-Cloud (ifconfig enp0s3) ---
+        inet 10.10.10.2  netmask 255.255.255.0  broadcast 10.10.10.255
+        ether 08:00:27:f0:dd:bb  txqueuelen 1000  (Ethernet)
+pas de passerelle par défaut
+--- Karim-Cloud-VM2 (ifconfig enp0s3) ---
+        inet 10.10.10.3  netmask 255.255.255.0  broadcast 10.10.10.255
+        ether 08:00:27:cd:dd:09  txqueuelen 1000  (Ethernet)
+pas de passerelle par défaut
+
+VM1=10.10.10.2  VM2=10.10.10.3  Hote=192.168.100.12
+
+=== Tests de connectivité ===
+--- Hôte -> VMs ---
+C:\> ping -n 2 10.10.10.2
+    Paquets : envoyés = 2, reçus = 0, perdus = 2 (perte 100%),
+
+C:\> ping -n 2 10.10.10.3
+    Paquets : envoyés = 2, reçus = 0, perdus = 2 (perte 100%),
+
+--- VMs -> Hôte ---
+karim@Karim-Cloud:~$ ping -c 2 -W 2 192.168.100.12
+ping: connect: Network is unreachable
+
+karim@Karim-Cloud-VM2:~$ ping -c 2 -W 2 192.168.100.12
+ping: connect: Network is unreachable
+
+--- VM1 -> VM2 ---
+karim@Karim-Cloud:~$ ping -c 2 -W 2 10.10.10.3
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 0.354/0.676/0.998/0.322 ms
+
+--- VMs -> Internet (8.8.8.8) ---
+karim@Karim-Cloud:~$ ping -c 2 -W 2 8.8.8.8
+ping: connect: Network is unreachable
+
+karim@Karim-Cloud-VM2:~$ ping -c 2 -W 2 8.8.8.8
+ping: connect: Network is unreachable
+

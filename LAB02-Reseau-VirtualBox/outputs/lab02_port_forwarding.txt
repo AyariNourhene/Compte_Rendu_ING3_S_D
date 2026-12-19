@@ -1,0 +1,48 @@
+=== 7.1 Installation Apache sur VM3 ===
+karim@karim-cloud-vm3:~$ sudo -n apt-get update -qq; sudo -n DEBIAN_FRONTEND=noninteractive apt-get install -y apache2 2>&1 | tail -2
+Processing triggers for man-db (2.10.2-1) ...
+Processing triggers for libc-bin (2.35-0ubuntu3.8) ...
+
+karim@karim-cloud-vm3:~$ systemctl status apache2 --no-pager | head -5
+● apache2.service - The Apache HTTP Server
+     Loaded: loaded (/lib/systemd/system/apache2.service; enabled; vendor preset: enabled)
+     Active: active (running) since Sat 2026-12-19 22:03:14 CET; 30s ago
+       Docs: https://httpd.apache.org/docs/2.4/
+   Main PID: 2188 (apache2)
+
+karim@karim-cloud-vm3:~$ curl -s http://localhost:80 | grep -o '<title>.*</title>'
+<title>Apache2 Ubuntu Default Page: It works</title>
+
+karim@karim-cloud-vm3:~$ ip -4 -o addr show enp0s3 | awk '{print $4}'
+10.0.2.15/24
+
+=== 7.2 Accès depuis l'hôte en mode NAT (sans redirection) ===
+C:\> curl -s -m 5 http://10.0.2.15:80
+(échec : pas de réponse)
+
+=== 7.2 Passage en mode Bridged ===
+(DHCP du routeur Wi-Fi ne répond pas aux VMs en pont -> adresse fixe 192.168.100.203)
+karim@karim-cloud-vm3:~$ sudo -n nmcli con add type ethernet ifname enp0s3 con-name lab02-bridge ipv4.method manual ipv4.addresses 192.168.100.203/24 ipv4.gateway 192.168.100.1 autoconnect no >/dev/null; timeout 30 sudo -n nmcli con up lab02-bridge >/dev/null; ifconfig enp0s3 | grep 'inet '
+        inet 192.168.100.203  netmask 255.255.255.0  broadcast 192.168.100.255
+
+C:\> curl -s -m 5 http://192.168.100.203:80
+<title>Apache2 Ubuntu Default Page: It works</title>
+
+karim@karim-cloud-vm3:~$ sudo -n nmcli con delete lab02-bridge
+Connection 'lab02-bridge' (77950604-15ed-4323-b7b6-3723f44a88eb) successfully deleted.
+
+=== 7.3 Retour en NAT + règle de Port Forwarding ===
+karim@karim-cloud-vm3:~$ ip -4 -o addr show enp0s3 | awk '{print $4}'
+10.0.2.15/24
+
+PS C:\> VBoxManage controlvm Karim-Cloud-VM3 natpf1 "Rule 1,tcp,192.168.100.12,3000,10.0.2.15,80"
+Forwarding(0)="Rule 1,tcp,192.168.100.12,3000,10.0.2.15,80"
+Forwarding(1)="ssh,tcp,127.0.0.1,2224,,22"
+
+C:\> curl -s -m 5 http://192.168.100.12:3000
+<title>Apache2 Ubuntu Default Page: It works</title>
+
+C:\> curl -sI http://192.168.100.12:3000
+HTTP/1.1 200 OK
+Date: Sat, 19 Dec 2026 21:04:18 GMT
+Server: Apache/2.4.52 (Ubuntu)

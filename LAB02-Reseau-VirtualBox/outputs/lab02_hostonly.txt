@@ -1,0 +1,57 @@
+############## Mode : hostonly ##############
+
+=== Configuration des cartes réseau ===
+Karim-Cloud : hostonlyadapter1="VirtualBox Host-Only Ethernet Adapter" nic1="hostonly" 
+Karim-Cloud-VM2 : hostonlyadapter1="VirtualBox Host-Only Ethernet Adapter" nic1="hostonly" 
+
+=== Adresses IP ===
+--- Hôte (ipconfig) ---
+InterfaceAlias IPAddress      PrefixLength
+-------------- ---------      ------------
+Ethernet       192.168.56.1             24
+Wi-Fi          192.168.100.12           24
+(Ethernet = VirtualBox Host-Only Ethernet Adapter)
+--- Karim-Cloud (ifconfig enp0s3) ---
+        inet 192.168.56.112  netmask 255.255.255.0  broadcast 192.168.56.255
+        ether 08:00:27:f0:dd:bb  txqueuelen 1000  (Ethernet)
+pas de passerelle par défaut
+--- Karim-Cloud-VM2 (ifconfig enp0s3) ---
+        inet 192.168.56.113  netmask 255.255.255.0  broadcast 192.168.56.255
+        ether 08:00:27:cd:dd:09  txqueuelen 1000  (Ethernet)
+pas de passerelle par défaut
+
+VM1=192.168.56.112  VM2=192.168.56.113  Hote=192.168.56.1
+
+=== Tests de connectivité ===
+--- Hôte -> VMs ---
+C:\> ping -n 2 192.168.56.112
+Réponse de 192.168.56.112 : octets=32 temps<1ms TTL=64
+Réponse de 192.168.56.112 : octets=32 temps=1 ms TTL=64
+    Paquets : envoyés = 2, reçus = 2, perdus = 0 (perte 0%),
+
+C:\> ping -n 2 192.168.56.113
+Réponse de 192.168.56.113 : octets=32 temps<1ms TTL=64
+Réponse de 192.168.56.113 : octets=32 temps<1ms TTL=64
+    Paquets : envoyés = 2, reçus = 2, perdus = 0 (perte 0%),
+
+--- VMs -> Hôte ---
+karim@Karim-Cloud:~$ ping -c 2 -W 2 192.168.56.1
+2 packets transmitted, 0 received, 100% packet loss, time 1033ms
+
+
+karim@Karim-Cloud-VM2:~$ ping -c 2 -W 2 192.168.56.1
+2 packets transmitted, 0 received, 100% packet loss, time 1038ms
+
+
+--- VM1 -> VM2 ---
+karim@Karim-Cloud:~$ ping -c 2 -W 2 192.168.56.113
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 0.629/0.808/0.988/0.179 ms
+
+--- VMs -> Internet (8.8.8.8) ---
+karim@Karim-Cloud:~$ ping -c 2 -W 2 8.8.8.8
+ping: connect: Network is unreachable
+
+karim@Karim-Cloud-VM2:~$ ping -c 2 -W 2 8.8.8.8
+ping: connect: Network is unreachable
+

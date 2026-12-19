@@ -1,0 +1,55 @@
+############## Mode : nat ##############
+
+=== Configuration des cartes réseau ===
+Karim-Cloud : nic1="nat" 
+Karim-Cloud-VM2 : nic1="nat" 
+
+=== Adresses IP ===
+--- Hôte (ipconfig) ---
+InterfaceAlias IPAddress      PrefixLength
+-------------- ---------      ------------
+Ethernet       192.168.56.1             24
+Wi-Fi          192.168.100.12           24
+(Ethernet = VirtualBox Host-Only Ethernet Adapter)
+--- Karim-Cloud (ifconfig enp0s3) ---
+        inet 10.0.2.15  netmask 255.255.255.0  broadcast 10.0.2.255
+        ether 08:00:27:f0:dd:bb  txqueuelen 1000  (Ethernet)
+default via 10.0.2.2 dev enp0s3 proto dhcp metric 100 
+--- Karim-Cloud-VM2 (ifconfig enp0s3) ---
+        inet 10.0.2.15  netmask 255.255.255.0  broadcast 10.0.2.255
+        ether 08:00:27:cd:dd:09  txqueuelen 1000  (Ethernet)
+default via 10.0.2.2 dev enp0s3 proto dhcp metric 100 
+
+VM1=10.0.2.15  VM2=10.0.2.15  Hote=192.168.100.12
+
+=== Tests de connectivité ===
+--- Hôte -> VMs ---
+C:\> ping -n 2 10.0.2.15
+    Paquets : envoyés = 2, reçus = 0, perdus = 2 (perte 100%),
+
+C:\> ping -n 2 10.0.2.15
+    Paquets : envoyés = 2, reçus = 0, perdus = 2 (perte 100%),
+
+--- VMs -> Hôte ---
+karim@Karim-Cloud:~$ ping -c 2 -W 2 192.168.100.12
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 0.706/0.791/0.876/0.085 ms
+
+karim@Karim-Cloud-VM2:~$ ping -c 2 -W 2 192.168.100.12
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 0.682/0.972/1.262/0.290 ms
+
+--- VM1 -> VM2 ---
+karim@Karim-Cloud:~$ ping -c 2 -W 2 10.0.2.15
+2 packets transmitted, 2 received, 0% packet loss, time 1020ms
+rtt min/avg/max/mdev = 0.030/0.033/0.036/0.003 ms
+
+--- VMs -> Internet (8.8.8.8) ---
+karim@Karim-Cloud:~$ ping -c 2 -W 2 8.8.8.8
+2 packets transmitted, 2 received, 0% packet loss, time 1000ms
+rtt min/avg/max/mdev = 15.822/16.601/17.381/0.779 ms
+
+karim@Karim-Cloud-VM2:~$ ping -c 2 -W 2 8.8.8.8
+2 packets transmitted, 2 received, 0% packet loss, time 1000ms
+rtt min/avg/max/mdev = 15.686/16.616/17.547/0.930 ms
+

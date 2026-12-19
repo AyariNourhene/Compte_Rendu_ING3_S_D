@@ -1,0 +1,10 @@
+PS C:\Program Files\Oracle\VirtualBox> vboxmanage dhcpserver add --netname intnet1 --ip 10.10.10.1 --netmask 255.255.255.0 --lowerip 10.10.10.2 --upperip 10.10.10.12 --enable
+
+PS C:\Program Files\Oracle\VirtualBox> vboxmanage list dhcpservers
+
+NetworkName:    intnet1
+Dhcpd IP:       10.10.10.1
+LowerIPAddress: 10.10.10.2
+UpperIPAddress: 10.10.10.12
+NetworkMask:    255.255.255.0
+Enabled:        Yes
