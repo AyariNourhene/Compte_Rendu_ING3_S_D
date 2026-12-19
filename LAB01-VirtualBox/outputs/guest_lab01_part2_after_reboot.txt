@@ -1,0 +1,24 @@
+
+==================== Q23 - Après redémarrage (montage manuel uniquement) ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ uptime
+ 21:27:15 up 1 min,  0 users,  load average: 1.86, 0.65, 0.23
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ mount | grep vboxsf || echo 'Aucun dossier vboxsf monté'
+Aucun dossier vboxsf monté
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ ls -A /mnt | head; echo "(nombre d'éléments dans /mnt : $(ls -A /mnt | wc -l))"
+(nombre d'éléments dans /mnt : 0)
+
+
+==================== 5.3 Configuration permanente : /etc/fstab ====================
+
+(option nofail ajoutée : la VM démarre même si le dossier partagé n'existe pas sur un autre PC)
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ grep -q '^partage ' /etc/fstab || echo 'partage /mnt vboxsf comment=systemd.automount,nofail 0 0' | sudo tee -a /etc/fstab
+partage /mnt vboxsf comment=systemd.automount,nofail 0 0
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ tail -3 /etc/fstab
+UUID=2413-937C  /boot/efi       vfat    umask=0077      0       1
+/swapfile                                 none            swap    sw              0       0
+partage /mnt vboxsf comment=systemd.automount,nofail 0 0
+

@@ -1,0 +1,86 @@
+
+==================== Système invité installé ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ cat /etc/os-release | head -4
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="22.04"
+VERSION="22.04.5 LTS (Jammy Jellyfish)"
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ hostnamectl
+ Static hostname: karim-cloud
+       Icon name: computer-vm
+         Chassis: vm
+      Machine ID: b592d141d8304533b93a621cad057916
+         Boot ID: 627f4a87f499452e89c5ee64f93e3c14
+  Virtualization: oracle
+Operating System: Ubuntu 22.04.5 LTS
+          Kernel: Linux 6.8.0-149-generic
+    Architecture: x86-64
+ Hardware Vendor: innotek GmbH
+  Hardware Model: VirtualBox
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ lscpu | grep -E '^CPU\(s\)|Model name'
+CPU(s):                                  2
+Model name:                              Intel(R) Core(TM) i3-7020U CPU @ 2.30GHz
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:           2.9Gi       489Mi       403Mi        13Mi       2.0Gi       2.2Gi
+Swap:          2.6Gi          0B       2.6Gi
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ lsblk -d -o NAME,SIZE,TYPE | grep disk
+sda      25G disk
+
+
+==================== 3.1 Modules noyau nécessaires aux Guest Additions ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ sudo apt-get update -qq
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential dkms linux-headers-$(uname -r) 2>&1 | tail -3
+dkms is already the newest version (2.8.7-2ubuntu2.2).
+linux-headers-6.8.0-149-generic is already the newest version (6.8.0-149.149~22.04.1).
+0 upgraded, 0 newly installed, 0 to remove and 505 not upgraded.
+
+
+==================== 3.2 Guest Additions (installées depuis l'ISO VBoxGuestAdditions.iso) ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ lsmod | grep -i vbox
+vboxsf                 45056  1
+vboxguest              57344  3 vboxsf
+vboxvideo              36864  0
+drm_vram_helper        24576  1 vboxvideo
+drm_ttm_helper         12288  3 vmwgfx,drm_vram_helper,vboxvideo
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ modinfo vboxguest | grep -E '^version|^filename'
+filename:       /lib/modules/6.8.0-149-generic/kernel/drivers/virt/vboxguest/vboxguest.ko
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ systemctl status vboxadd-service --no-pager | head -4
+● vboxadd-service.service
+     Loaded: loaded (/opt/VBoxGuestAdditions-7.2.4/init/vboxadd-service; enabled; vendor preset: enabled)
+     Active: active (exited) since Sat 2026-12-19 21:21:41 CET; 4min 17s ago
+        CPU: 5ms
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ ls /opt/ | grep -i VBox
+VBoxGuestAdditions-7.2.4
+
+
+==================== 5.2 Dossier partagé : montage manuel avec mount ====================
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ sudo umount /mnt 2>/dev/null; true
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ sudo mount -t vboxsf partage /mnt
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ cd /mnt && ls -l
+total 1
+-rwxrwxrwx 1 root root 57 Dec 19 21:25 bonjour_depuis_hote.txt
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ cat /mnt/bonjour_depuis_hote.txt
+Fichier cree sur l'hote Windows - partage LAB01 (Karim)
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ echo 'Fichier ecrit depuis la VM Ubuntu (Karim-Cloud)' | sudo tee /mnt/bonjour_depuis_vm.txt
+Fichier ecrit depuis la VM Ubuntu (Karim-Cloud)
+
+karim@karim-cloud:~/karim-cloud-tps/LAB01-VirtualBox$ mount | grep vboxsf
+partage on /mnt type vboxsf (rw,nodev,relatime)
+
