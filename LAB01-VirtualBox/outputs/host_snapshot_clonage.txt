@@ -1,0 +1,31 @@
+PS C:\> VBoxManage snapshot Karim-Cloud take LAB01-Base --description Ubuntu 22.04 installe + Guest Additions + dossier partage (fstab)
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Snapshot taken. UUID: 31c7d1e5-6c5b-42ed-b014-cadafb2db759
+
+PS C:\> VBoxManage snapshot Karim-Cloud list --details
+   Name: LAB01-Base (UUID: 31c7d1e5-6c5b-42ed-b014-cadafb2db759) *
+   Description: Ubuntu 22.04 installe + Guest Additions + dossier partage (fstab)
+
+PS C:\> VBoxManage snapshot Karim-Cloud restore LAB01-Base
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Restoring snapshot 'LAB01-Base' (31c7d1e5-6c5b-42ed-b014-cadafb2db759)
+
+PS C:\> VBoxManage clonevm Karim-Cloud --name Karim-Cloud-VM2 --snapshot LAB01-Base --options link --register
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Machine has been successfully cloned as "Karim-Cloud-VM2"
+
+PS C:\> VBoxManage clonevm Karim-Cloud --name Karim-Cloud-VM3 --snapshot LAB01-Base --options link --register
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Machine has been successfully cloned as "Karim-Cloud-VM3"
+
+PS C:\> VBoxManage list vms
+"Astree_sec_ubuntu" {537ab5ce-16c2-488e-9b54-864a705782af}
+"proxmox_pve2" {a66b7ec1-5939-49d3-bc09-970f7605414a}
+"NSFServer" {0491ce6f-49d4-4798-8f1a-c1e3d6b00a50}
+"metasploitable" {eece4ea5-7c26-49b5-a9b4-a9347cbf22f3}
+"kalilinux" {3867d3d3-5a91-4e92-a38b-924cdb48d47c}
+"node1" {83dd826a-ba49-410b-95fb-d7fe75608c7a}
+"Karim-Cloud" {49f175f9-1661-46ba-bb64-f4073d2d95f2}
+"Karim-Cloud-VM2" {19656e38-7612-4b4c-915f-fb56a4e00979}
+"Karim-Cloud-VM3" {f8c08f13-4c8e-4543-a37c-7beb6e713d9b}
+
