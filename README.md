@@ -27,4 +27,4 @@ bash LAB05-Docker-WebApp/lab05.sh
 ```
 
 Les parties LAB01 / LAB02 côté hyperviseur sont réalisées avec `VBoxManage` sur l'hôte Windows
-(voir les fichiers `host_*.ps1`).
+(voir les fichiers `host_*` dans LAB01 et LAB02).
